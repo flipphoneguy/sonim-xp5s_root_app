@@ -1,29 +1,41 @@
-# Root Manager for Sonim XP5800
+# Root Manager for Sonim XP5S
 
-## Overview
-**Root Manager** is a lightweight, standalone Android application designed specifically for the **Sonim XP5800 (XP5s)**. It utilizes the CVE-2019-2215 vulnerability to provide temporary root access without requiring an unlocked bootloader.
-
-Because the Sonim XP5800 has a locked bootloader and a read-only system partition, this app uses a "systemless" overlay approach. It mounts a temporary file system over `/sbin` to inject the `su` binary. This means root access is lost upon reboot, but this app includes a "Run on Boot" feature to automatically re-enable it every time you restart your phone.
+Root management app for the Sonim XP5S, built entirely on-device in Termux. Uses CVE-2019-2215 to gain root access on the device's 3.18 kernel.
 
 ## Features
-* **One-Click Root:** Enable or disable root access instantly from the main interface.
-* **Boot Persistence:** Automatically re-applies root access when the device restarts.
-* **Blacklist Manager:** A built-in security tool that allows you to deny root access to specific applications while allowing everything else by default.
-* **Minimalist UI:** Designed with a clean, high-contrast interface that is fully compatible with D-Pad navigation.
 
-## Installation
-1.  **Download the APK:** Download from releases below.
-2.  **Install:** Install the resulting `RootManager.apk` on your Sonim XP5800.
-3.  **Initialize:** Open the app once. It will extract the necessary files to its internal storage.
-4.  **Root:** Click the "Install Root" button.
+- **Root toggle** — Tap the status card to install or uninstall root
+- **Boot persistence** — Automatically re-installs root on device boot (configurable in Settings)
+- **App blacklist** — Filter by User/System/All, search and select apps to deny root access via `su`
+- **APK/XAPK installer** — Install regular APKs and split APKs (XAPK) using root. Also registers as a handler for APK/XAPK files from file managers.
+- **Self-update** — Checks GitHub Releases for newer versions and installs silently via root
+- **Dark mode** — System-following theme with manual override (System Default / Light / Dark)
+- **D-pad friendly** — Full keyboard/d-pad navigation with visible focus states
 
-## How it Works (Technical)
-* **The Exploit:** The app carries a custom compiled binary (`su`) that targets a Use-After-Free vulnerability in the kernel binder driver.
-* **The Overlay:** When executed, it mounts a `tmpfs` (RAM disk) over `/sbin`.
-* **The Injection:** It copies `su` and `nsenter` into this RAM disk. Since `/sbin` is in the global Android path, all apps can now find and use `su`.
-* **Security:** The `su` binary is modified to check a configuration file located in the app's private data directory (`/data/data/com.flipphoneguy.root/files/blacklist.txt`).
+## How it works
 
-## Disclaimer
-This software leverages a kernel vulnerability to gain elevated privileges. While it has been tested on the Sonim XP5800, please use it responsibly. I am not responsible for any bricked devices or voided warranties.
+The app bundles a prebuilt exploit binary (`su`) targeting CVE-2019-2215 (Binder UAF), tuned for the Sonim XP5S's 3.18 kernel. On install:
 
-**Created by flipphoneguy**
+1. The exploit gains kernel R/W and escalates to root
+2. Mounts a tmpfs at `/sbin` and copies `su` + `nsenter` there
+3. `/sbin/su` is now available system-wide for root access
+
+The `su` binary enforces a whitelist/blacklist system: apps in `blacklist.txt` are denied root, and Termux is always allowed by default. The blacklist is managed directly from the main screen.
+
+## Build
+
+Requires Termux with `aapt2`, `ecj`, `dx`, `apksigner`, `zip`, and `~/.android/{android.jar,framework-res.apk,debug.keystore}`.
+
+```sh
+./build.sh
+```
+
+Output: `RootManager.apk`
+
+## Warning
+
+**Do not use root access to modify files in `/system` or other protected partitions.** Doing so will brick your device permanently. If you don't know what that means, don't use the app for anything other than app installation. Use at your own risk — the author assumes no responsibility for bricked devices.
+
+## License
+
+See [LICENSE](LICENSE).

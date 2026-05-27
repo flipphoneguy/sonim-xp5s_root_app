@@ -1,0 +1,8 @@
+{
+    "package": "com.flipphoneguy.root",
+    "name": "Root Manager",
+    "min_sdk": 23,
+    "target_sdk": 35,
+    "repo": "flipphoneguy/sonim-xp5s_root_app",
+    "github_profile": "https://github.com/flipphoneguy"
+}
